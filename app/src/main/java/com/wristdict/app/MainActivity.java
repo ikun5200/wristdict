@@ -93,7 +93,7 @@ public class MainActivity extends BaseActivity {
 
     private void renderRecent() {
         run(() -> {
-            List<String> words = db.recent(5);
+            List<String> words = db.recent(3);
             ui(() -> {
                 recent.removeAllViews();
                 tvRecentEmpty.setVisibility(words.isEmpty() ? android.view.View.VISIBLE

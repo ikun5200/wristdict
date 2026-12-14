@@ -73,6 +73,52 @@
             style="@style/SectionLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:text="每日一词" />
+
+        <LinearLayout
+            android:id="@+id/cardDaily"
+            style="@style/CardClickable"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/card_pad"
+            android:paddingEnd="@dimen/card_pad">
+
+            <TextView
+                android:id="@+id/tvDailyWord"
+                style="@style/TxtBody"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvDailyPhon"
+                style="@style/TxtDim"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/tvDailyTrans"
+                style="@style/TxtDim"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1" />
+        </LinearLayout>
+
+        
+        <TextView
+            style="@style/SectionLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:text="最近查询" />
 
         <LinearLayout
@@ -207,51 +253,6 @@
         </LinearLayout>
 
         <TextView
-            style="@style/SectionLabel"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="每日一词" />
-
-        <LinearLayout
-            android:id="@+id/cardDaily"
-            style="@style/CardClickable"
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingStart="@dimen/card_pad"
-            android:paddingEnd="@dimen/card_pad">
-
-            <TextView
-                android:id="@+id/tvDailyWord"
-                style="@style/TxtBody"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tvDailyPhon"
-                style="@style/TxtDim"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:textSize="11sp" />
-
-            <TextView
-                android:id="@+id/tvDailyTrans"
-                style="@style/TxtDim"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:layout_weight="1"
-                android:ellipsize="end"
-                android:maxLines="1" />
-        </LinearLayout>
-
-        <TextView
             android:id="@+id/tvFooter"
             style="@style/TxtDim"
             android:layout_width="match_parent"
@@ -259,6 +260,6 @@
             android:layout_marginTop="@dimen/gap_lg"
             android:gravity="center"
             android:textSize="11sp"
-            android:text="v1.2.0" />
+            android:text="v1.3.0" />
     </LinearLayout>
 </ScrollView>

@@ -7,6 +7,8 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.List;
 
 public class ReviewActivity extends BaseActivity {
@@ -14,6 +16,7 @@ public class ReviewActivity extends BaseActivity {
     private Db db;
     private final List<Db.Word> queue = new ArrayList<>();
     private int index, good, hard, again;
+    private final Set<String> requeued = new HashSet<>();
     private boolean revealed;
     private TextView tvProgress, tvWord, tvPhon, tvMeaning, tvTap, tvStats, tvDoneStats;
     private LinearLayout actions, done;
@@ -52,7 +55,7 @@ public class ReviewActivity extends BaseActivity {
     private void start(List<Db.Word> list) {
         queue.clear();
         queue.addAll(list);
-        index = 0; good = 0; hard = 0; again = 0;
+        index = 0; good = 0; hard = 0; again = 0; requeued.clear();
         if (queue.isEmpty()) showDone();
         else show();
     }
@@ -64,7 +67,7 @@ public class ReviewActivity extends BaseActivity {
         }
         revealed = false;
         Db.Word w = queue.get(index);
-        tvProgress.setText((index + 1) + " / " + queue.size());
+        tvProgress.setText("剩余 " + (queue.size() - index));
         tvStats.setText("✓ " + good + "  ~ " + hard + "  ✗ " + again);
         tvWord.setText(w.word);
         Db.Entry e = db.lookup(w.word);
@@ -92,14 +95,19 @@ public class ReviewActivity extends BaseActivity {
     private void grade(int quality) {
         if (index >= queue.size()) return;
         Db.Word w = queue.get(index);
+        boolean firstTime = !requeued.contains(w.word);
         db.review(w.word, quality);
         if (quality < 3) {
             again++;
-            queue.add(w);
+            if (firstTime) {
+                requeued.add(w.word);
+                queue.add(w);
+            }
         } else if (quality == 3) {
             hard++;
         } else {
             good++;
+            requeued.remove(w.word);
         }
         index++;
         show();

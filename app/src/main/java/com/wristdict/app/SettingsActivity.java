@@ -33,6 +33,7 @@ public class SettingsActivity extends BaseActivity {
     private ScrollView scroll;
     private Button btnSwitch;
     private boolean busy;
+    private boolean accountExpanded;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -53,7 +54,10 @@ public class SettingsActivity extends BaseActivity {
         swLight = findViewById(R.id.swLight);
         scroll = findViewById(R.id.scrollSettings);
         btnSwitch = findViewById(R.id.btnSwitch);
-        scroll.post(() -> scroll.scrollTo(0, App.get(this).sp().getInt("settings_scroll", 0)));
+        scroll.post(() -> {
+            scroll.scrollTo(0, App.get(this).sp().getInt("settings_scroll", 0));
+            App.get(this).sp().edit().remove("settings_scroll").apply();
+        });
 
         etServer.setText(App.get(this).server());
         tvVersion.setText("腕上词典 v" + BuildConfig.VERSION_NAME);
@@ -66,12 +70,17 @@ public class SettingsActivity extends BaseActivity {
             }
         });
 
+        markFont();
         findViewById(R.id.btnFontS).setOnClickListener(v -> setFont(0.9f));
         findViewById(R.id.btnFontM).setOnClickListener(v -> setFont(1.0f));
         findViewById(R.id.btnFontL).setOnClickListener(v -> setFont(1.15f));
 
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
         btnSwitch.setOnClickListener(v -> showAccountForm());
+        findViewById(R.id.accountToggle).setOnClickListener(v -> {
+            accountExpanded = !accountExpanded;
+            refreshAccount();
+        });
         findViewById(R.id.btnLogin).setOnClickListener(v -> login());
         findViewById(R.id.btnLogout).setOnClickListener(v -> logout());
         findViewById(R.id.btnSync).setOnClickListener(v -> sync());
@@ -99,6 +108,7 @@ public class SettingsActivity extends BaseActivity {
     }
 
     private void showAccountForm() {
+        accountExpanded = true;
         findViewById(R.id.etUser).setVisibility(View.VISIBLE);
         findViewById(R.id.etPin).setVisibility(View.VISIBLE);
         findViewById(R.id.btnLogin).setVisibility(View.VISIBLE);
@@ -114,6 +124,17 @@ public class SettingsActivity extends BaseActivity {
         refreshPackLabel();
     }
 
+    private void markFont() {
+        float f = App.get(this).fontScale();
+        Button[] btns = {findViewById(R.id.btnFontS), findViewById(R.id.btnFontM), findViewById(R.id.btnFontL)};
+        float[] vals = {0.9f, 1.0f, 1.15f};
+        for (int i = 0; i < btns.length; i++) {
+            boolean on = Math.abs(vals[i] - f) < 0.01f;
+            btns[i].setBackgroundResource(on ? R.drawable.ripple_primary : R.drawable.ripple_secondary);
+            btns[i].setTextColor(on ? 0xFF06121F : colorAttr(R.attr.textMain));
+        }
+    }
+
     private void setFont(float f) {
         saveScroll();
         App.get(this).sp().edit().putFloat("font", f).apply();
@@ -124,12 +145,14 @@ public class SettingsActivity extends BaseActivity {
         String u = App.get(this).user();
         boolean logged = !u.isEmpty();
         tvAccount.setText(logged ? "已登录 · " + u : "未登录 · 本地模式");
+        boolean showActions = logged && accountExpanded;
         findViewById(R.id.etUser).setVisibility(logged ? View.GONE : View.VISIBLE);
         findViewById(R.id.etPin).setVisibility(logged ? View.GONE : View.VISIBLE);
         findViewById(R.id.btnLogin).setVisibility(logged ? View.GONE : View.VISIBLE);
-        findViewById(R.id.btnSync).setVisibility(logged ? View.VISIBLE : View.GONE);
-        findViewById(R.id.btnLogout).setVisibility(logged ? View.VISIBLE : View.GONE);
-        btnSwitch.setVisibility(logged ? View.VISIBLE : View.GONE);
+        findViewById(R.id.btnSync).setVisibility(showActions ? View.VISIBLE : View.GONE);
+        findViewById(R.id.btnLogout).setVisibility(showActions ? View.VISIBLE : View.GONE);
+        btnSwitch.setVisibility(showActions ? View.VISIBLE : View.GONE);
+        findViewById(R.id.accountToggle).setVisibility(logged ? View.VISIBLE : View.GONE);
     }
 
     private void refreshPackLabel() {
