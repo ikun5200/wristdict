@@ -12,9 +12,20 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
+        <ImageButton
+            android:id="@+id/btnBack"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/ripple_circle"
+            android:contentDescription="返回"
+            android:padding="12dp"
+            android:src="@drawable/ic_back"
+            android:tint="?attr/textMain" />
+
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
             android:layout_weight="1"
             android:orientation="vertical">
 
@@ -35,16 +46,17 @@
         <Button
             android:id="@+id/btnReview"
             style="@style/BtnPrimary"
-            android:layout_width="112dp"
-            android:layout_height="52dp"
-            android:text="开始复习" />
+            android:layout_width="96dp"
+            android:layout_height="48dp"
+            android:text="复习"
+            android:textSize="14sp" />
     </LinearLayout>
 
     <ListView
         android:id="@+id/list"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="@dimen/gap"
+        android:layout_marginTop="@dimen/gap_sm"
         android:layout_weight="1"
         android:divider="?attr/dividerColor"
         android:dividerHeight="1px"
@@ -57,12 +69,5 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:gravity="center"
-        android:text="生词本还是空的\n在词条页点星标收藏" />
-
-    <Button
-        android:id="@+id/btnBack"
-        style="@style/BtnSecondary"
-        android:layout_width="match_parent"
-        android:layout_height="52dp"
-        android:text="返回" />
+        android:text="生词本还是空的\n在词条页点右上角星标收藏" />
 </LinearLayout>

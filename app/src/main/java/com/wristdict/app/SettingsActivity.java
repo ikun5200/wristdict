@@ -6,8 +6,11 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ProgressBar;
+import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
+import android.net.ConnectivityManager;
+import android.net.NetworkCapabilities;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -27,6 +30,8 @@ public class SettingsActivity extends BaseActivity {
     private TextView tvAccount, tvPack, tvProgress, tvHealth, tvVersion;
     private ProgressBar pb;
     private Switch swLight;
+    private ScrollView scroll;
+    private Button btnSwitch;
     private boolean busy;
 
     @Override
@@ -46,12 +51,16 @@ public class SettingsActivity extends BaseActivity {
         tvVersion = findViewById(R.id.tvVersion);
         pb = findViewById(R.id.pb);
         swLight = findViewById(R.id.swLight);
+        scroll = findViewById(R.id.scrollSettings);
+        btnSwitch = findViewById(R.id.btnSwitch);
+        scroll.post(() -> scroll.scrollTo(0, App.get(this).sp().getInt("settings_scroll", 0)));
 
         etServer.setText(App.get(this).server());
         tvVersion.setText("腕上词典 v" + BuildConfig.VERSION_NAME);
         swLight.setChecked(App.get(this).light());
         swLight.setOnCheckedChangeListener((v, on) -> {
             if (on != App.get(this).light()) {
+                saveScroll();
                 App.get(this).sp().edit().putBoolean("light", on).apply();
                 recreate();
             }
@@ -62,6 +71,7 @@ public class SettingsActivity extends BaseActivity {
         findViewById(R.id.btnFontL).setOnClickListener(v -> setFont(1.15f));
 
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
+        btnSwitch.setOnClickListener(v -> showAccountForm());
         findViewById(R.id.btnLogin).setOnClickListener(v -> login());
         findViewById(R.id.btnLogout).setOnClickListener(v -> logout());
         findViewById(R.id.btnSync).setOnClickListener(v -> sync());
@@ -76,6 +86,25 @@ public class SettingsActivity extends BaseActivity {
 
         refreshAccount();
         refreshPackLabel();
+        if (getIntent().getBooleanExtra("focusAccount", false)) {
+            showAccountForm();
+            scroll.post(() -> { scroll.scrollTo(0, 0); etUser.requestFocus(); });
+        }
+    }
+
+    private void saveScroll() {
+        if (scroll != null) {
+            App.get(this).sp().edit().putInt("settings_scroll", scroll.getScrollY()).apply();
+        }
+    }
+
+    private void showAccountForm() {
+        findViewById(R.id.etUser).setVisibility(View.VISIBLE);
+        findViewById(R.id.etPin).setVisibility(View.VISIBLE);
+        findViewById(R.id.btnLogin).setVisibility(View.VISIBLE);
+        findViewById(R.id.btnSync).setVisibility(View.VISIBLE);
+        findViewById(R.id.btnLogout).setVisibility(View.GONE);
+        btnSwitch.setVisibility(View.GONE);
     }
 
     @Override
@@ -86,19 +115,21 @@ public class SettingsActivity extends BaseActivity {
     }
 
     private void setFont(float f) {
+        saveScroll();
         App.get(this).sp().edit().putFloat("font", f).apply();
         recreate();
     }
 
     private void refreshAccount() {
         String u = App.get(this).user();
-        if (u.isEmpty()) {
-            tvAccount.setText("未登录 · 本地模式");
-            findViewById(R.id.btnLogout).setVisibility(View.GONE);
-        } else {
-            tvAccount.setText("已登录 · " + u);
-            findViewById(R.id.btnLogout).setVisibility(View.VISIBLE);
-        }
+        boolean logged = !u.isEmpty();
+        tvAccount.setText(logged ? "已登录 · " + u : "未登录 · 本地模式");
+        findViewById(R.id.etUser).setVisibility(logged ? View.GONE : View.VISIBLE);
+        findViewById(R.id.etPin).setVisibility(logged ? View.GONE : View.VISIBLE);
+        findViewById(R.id.btnLogin).setVisibility(logged ? View.GONE : View.VISIBLE);
+        findViewById(R.id.btnSync).setVisibility(logged ? View.VISIBLE : View.GONE);
+        findViewById(R.id.btnLogout).setVisibility(logged ? View.VISIBLE : View.GONE);
+        btnSwitch.setVisibility(logged ? View.VISIBLE : View.GONE);
     }
 
     private void refreshPackLabel() {
@@ -106,6 +137,16 @@ public class SettingsActivity extends BaseActivity {
         String name = "mini".equals(p) ? "简洁版" : "standard".equals(p) ? "标准版"
                 : "full".equals(p) ? "完整版" : p;
         tvPack.setText("当前：" + name);
+        int[][] packs = {{R.id.btnPackMini, 0}, {R.id.btnPackStd, 1}, {R.id.btnPackFull, 2}};
+        String[] ids = {"mini", "standard", "full"};
+        String[] labels = {"简洁 2MB", "标准 3MB", "完整 41MB"};
+        for (int i = 0; i < packs.length; i++) {
+            Button btn = findViewById(packs[i][0]);
+            boolean current = ids[i].equals(p);
+            btn.setText(current ? "使用中" : labels[i]);
+            btn.setEnabled(!current && !busy);
+            btn.setAlpha(current ? 0.55f : 1f);
+        }
     }
 
     private void saveServer() {
@@ -153,10 +194,16 @@ public class SettingsActivity extends BaseActivity {
     }
 
     private void logout() {
-        App.get(this).setToken("");
-        App.get(this).setUser("");
-        refreshAccount();
-        toast("已退出");
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("退出登录？")
+                .setMessage("退出后 AI、语音识别和同步需要重新登录才能使用。")
+                .setPositiveButton("退出", (d, w) -> {
+                    App.get(this).setToken("");
+                    App.get(this).setUser("");
+                    refreshAccount();
+                    toast("已退出");
+                })
+                .setNegativeButton("取消", null).show();
     }
 
     private void sync() {
@@ -229,6 +276,22 @@ public class SettingsActivity extends BaseActivity {
     }
 
     private void downloadPack(String name) {
+        String label = "full".equals(name) ? "完整版 41MB" : "cedict".equals(name) ? "汉英包 8MB" : ("mini".equals(name) ? "简洁版 2MB" : "标准版 3MB");
+        boolean mobile = false;
+        try {
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+            NetworkCapabilities nc = cm.getNetworkCapabilities(cm.getActiveNetwork());
+            mobile = nc != null && nc.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR);
+        } catch (Exception ignored) {}
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("下载" + label)
+                .setMessage(mobile ? "当前使用移动数据，下载会消耗流量。" : "下载完成后会自动校验并切换词库。")
+                .setPositiveButton("下载", (d, w) -> startDownload(name))
+                .setNegativeButton("取消", null)
+                .show();
+    }
+
+    private void startDownload(String name) {
         if (busy) {
             toast("正在下载，请稍候");
             return;
@@ -301,6 +364,7 @@ public class SettingsActivity extends BaseActivity {
                 ui(() -> {
                     pb.setVisibility(View.GONE);
                     setPackButtons(true);
+                    refreshPackLabel();
                 });
             }
         });
@@ -388,9 +452,13 @@ public class SettingsActivity extends BaseActivity {
                                 .setTitle("发现新版本 " + name)
                                 .setMessage(o.optString("notes", ""))
                                 .setPositiveButton("下载", (d, w) -> {
-                                    startActivity(new android.content.Intent(
-                                            android.content.Intent.ACTION_VIEW,
-                                            android.net.Uri.parse(url)));
+                                    try {
+                                        startActivity(new android.content.Intent(
+                                                android.content.Intent.ACTION_VIEW,
+                                                android.net.Uri.parse(url)));
+                                    } catch (Exception ex) {
+                                        toast("没有可用浏览器，请访问 " + url);
+                                    }
                                 })
                                 .setNegativeButton("稍后", null)
                                 .show();

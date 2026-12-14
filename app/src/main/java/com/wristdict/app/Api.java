@@ -166,6 +166,16 @@ public class Api {
         }
     }
 
+    public static String friendly(Exception e) {
+        String m = e.getMessage() == null ? "" : e.getMessage();
+        if (m.contains("401")) return "登录已失效，请到设置重新登录。";
+        if (m.contains("timeout") || m.contains("Timeout")) return "网络超时，检查网络后重试。";
+        if (m.contains("UnknownHost") || m.contains("Failed to connect") || m.contains("Network"))
+            return "网络不可用，稍后再试。";
+        if (m.startsWith("HTTP 5")) return "服务暂时不可用，稍后再试。";
+        return "请求失败，稍后再试。";
+    }
+
     public static String esc(String s) {
         return s == null ? "" : s.replace("\\", "\\\\").replace("\"", "\\\"")
                 .replace("\n", "\\n");

@@ -37,6 +37,17 @@ public class WordbookActivity extends BaseActivity {
             startActivity(i);
         });
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
+        list.setOnItemLongClickListener((p, v, pos, id) -> {
+            new android.app.AlertDialog.Builder(this)
+                    .setTitle("删除生词")
+                    .setMessage(items.get(pos).word)
+                    .setPositiveButton("删除", (d, w) -> {
+                        db.remove(items.get(pos).word);
+                        onResume();
+                    })
+                    .setNegativeButton("取消", null).show();
+            return true;
+        });
         findViewById(R.id.btnReview).setOnClickListener(v -> {
             if (db.dueCount() > 0) startActivity(new Intent(this, ReviewActivity.class));
             else toast("今天没有到期的词，休息一下");

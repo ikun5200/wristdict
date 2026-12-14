@@ -12,55 +12,70 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
+        <ImageButton
+            android:id="@+id/btnBack"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/ripple_circle"
+            android:contentDescription="返回"
+            android:padding="12dp"
+            android:src="@drawable/ic_back"
+            android:tint="?attr/textMain" />
+
         <EditText
             android:id="@+id/etWord"
             style="@style/Input"
             android:layout_width="0dp"
-            android:layout_height="56dp"
+            android:layout_height="52dp"
+            android:layout_marginStart="8dp"
             android:layout_weight="1"
             android:hint="输入单词"
             android:imeOptions="actionSearch"
             android:inputType="text"
             android:importantForAutofill="no" />
 
-        <Button
+        <ImageButton
             android:id="@+id/btnClear"
-            style="@style/BtnSecondary"
-            android:layout_width="56dp"
-            android:layout_height="56dp"
-            android:layout_marginStart="8dp"
-            android:text="清"
-            android:textSize="15sp" />
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="4dp"
+            android:background="@drawable/ripple_circle"
+            android:contentDescription="清空"
+            android:padding="12dp"
+            android:src="@drawable/ic_close"
+            android:tint="?attr/textDim" />
     </LinearLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/gap"
+        android:layout_marginTop="@dimen/gap_sm"
         android:orientation="horizontal">
 
         <Button
             android:id="@+id/btnVoice"
             style="@style/BtnSecondary"
             android:layout_width="0dp"
-            android:layout_height="56dp"
+            android:layout_height="52dp"
             android:layout_weight="1"
-            android:text="按住说话" />
+            android:text="语音"
+            android:textSize="14sp" />
 
         <Button
             android:id="@+id/btnClip"
             style="@style/BtnSecondary"
             android:layout_width="0dp"
-            android:layout_height="56dp"
+            android:layout_height="52dp"
             android:layout_marginStart="8dp"
             android:layout_weight="1"
-            android:text="剪贴板" />
+            android:text="粘贴"
+            android:textSize="14sp" />
 
         <Button
             android:id="@+id/btnGo"
             style="@style/BtnPrimary"
             android:layout_width="0dp"
-            android:layout_height="56dp"
+            android:layout_height="52dp"
             android:layout_marginStart="8dp"
             android:layout_weight="1.2"
             android:text="查询" />
@@ -70,18 +85,20 @@
         android:id="@+id/listSuggest"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="@dimen/gap"
+        android:layout_marginTop="@dimen/gap_sm"
         android:layout_weight="1"
         android:divider="?attr/dividerColor"
         android:dividerHeight="1px"
-        android:listSelector="?android:selectableItemBackground" />
+        android:listSelector="?android:selectableItemBackground"
+        android:minHeight="96dp" />
 
     <TextView
         android:id="@+id/tvHint"
         style="@style/TxtDim"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="4dp"
+        android:textSize="11sp"
         android:gravity="center"
-        android:text="拼错也能查：abandn → abandon" />
+        android:text="查不到时可以用 AI 纠错" />
 </LinearLayout>

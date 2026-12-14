@@ -1,7 +1,9 @@
 package com.wristdict.app;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Context;
+import android.content.Intent;
 import android.content.res.Configuration;
 import android.os.Bundle;
 import android.util.TypedValue;
@@ -32,6 +34,23 @@ public class BaseActivity extends Activity {
 
     protected void ui(Runnable r) {
         runOnUiThread(r);
+    }
+
+    protected void goLogin() {
+        Intent i = new Intent(this, SettingsActivity.class);
+        i.putExtra("focusAccount", true);
+        startActivity(i);
+    }
+
+    protected boolean ensureLogin() {
+        if (!App.get(this).token().isEmpty()) return true;
+        new AlertDialog.Builder(this)
+                .setTitle("需要登录")
+                .setMessage("AI、语音识别和同步需要账号，去设置里登录后即可使用。")
+                .setPositiveButton("去登录", (d, w) -> goLogin())
+                .setNegativeButton("先不用", null)
+                .show();
+        return false;
     }
 
     protected int colorAttr(int attr) {

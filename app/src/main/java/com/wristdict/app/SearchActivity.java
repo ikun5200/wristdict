@@ -8,6 +8,8 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.media.MediaRecorder;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.MotionEvent;
@@ -32,6 +34,10 @@ public class SearchActivity extends BaseActivity {
     private MediaRecorder recorder;
     private File voiceFile;
     private Db db;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private int seq = 0;
+    private boolean sentenceMode;
+    private String sentenceText = "";
     private boolean recording;
 
     @Override
@@ -49,21 +55,44 @@ public class SearchActivity extends BaseActivity {
             @Override public void onTextChanged(CharSequence s, int a, int b, int c) {}
             @Override public void afterTextChanged(Editable s) {
                 final String q = s.toString().trim();
+                findViewById(R.id.btnGo).setEnabled(!q.isEmpty());
                 if (q.isEmpty()) {
                     adapter.clear();
+                    sentenceMode = false;
                     return;
                 }
-                run(() -> {
-                    List<String> items = new Db(SearchActivity.this).suggest(q, 12);
-                    ui(() -> {
-                        adapter.clear();
-                        adapter.addAll(items);
+                final int my = ++seq;
+                handler.removeCallbacksAndMessages(null);
+                handler.postDelayed(() -> {
+                    if (my != seq) return;
+                    run(() -> {
+                        List<String> items = new Db(SearchActivity.this).suggest(q, 12);
+                        final boolean sentence = q.contains(" ") || (q.matches(".*[\u4e00-\u9fff].*") && q.length() >= 2);
+                        ui(() -> {
+                            if (my != seq) return;
+                            sentenceMode = sentence;
+                            sentenceText = q;
+                            adapter.clear();
+                            if (sentence) adapter.add("用 AI 翻译：" + q);
+                            adapter.addAll(items);
+                        });
                     });
-                });
+                }, 220);
             }
         });
 
-        list.setOnItemClickListener((p, v, pos, id) -> open(adapter.getItem(pos)));
+        list.setOnItemClickListener((p, v, pos, id) -> {
+            if (sentenceMode && pos == 0) {
+                Intent ai = new Intent(this, AiActivity.class);
+                ai.putExtra("word", sentenceText);
+                ai.putExtra("mode", "translate");
+                ai.putExtra("auto", true);
+                startActivity(ai);
+                return;
+            }
+            open(adapter.getItem(pos));
+        });
+        findViewById(R.id.btnBack).setOnClickListener(v -> finish());
         findViewById(R.id.btnGo).setOnClickListener(v -> open(et.getText().toString()));
         findViewById(R.id.btnClear).setOnClickListener(v -> {
             et.setText("");
@@ -118,10 +147,7 @@ public class SearchActivity extends BaseActivity {
             toast("先允许录音，再按住说话");
             return;
         }
-        if (App.get(this).token().isEmpty()) {
-            toast("语音识别需要先在设置里登录");
-            return;
-        }
+        if (!ensureLogin()) return;
         try {
             voiceFile = new File(getCacheDir(), "voice.m4a");
             recorder = new MediaRecorder();

@@ -85,8 +85,8 @@ public class MainActivity extends BaseActivity {
             final int c = db.count();
             final int due = db.dueCount();
             ui(() -> {
-                tvWbCount.setText(c + " 个词");
-                tvDueCount.setText(due + " 个待复习");
+                tvWbCount.setText(String.valueOf(c));
+                tvDueCount.setText(String.valueOf(due));
             });
         });
     }

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/scrollSettings"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?attr/pageColor"
@@ -11,11 +12,29 @@
         android:orientation="vertical"
         android:padding="@dimen/page_pad">
 
-        <TextView
-            style="@style/TxtTitle"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="设置" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/btnBack"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/ripple_circle"
+                android:contentDescription="返回"
+                android:padding="12dp"
+                android:src="@drawable/ic_back"
+                android:tint="?attr/textMain" />
+
+            <TextView
+                style="@style/TxtTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:text="设置" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/tvAccount"
@@ -79,6 +98,15 @@
                 android:layout_height="52dp"
                 android:layout_marginTop="8dp"
                 android:text="退出登录"
+                android:visibility="gone" />
+
+            <Button
+                android:id="@+id/btnSwitch"
+                style="@style/BtnSecondary"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="8dp"
+                android:text="切换账号"
                 android:visibility="gone" />
         </LinearLayout>
 
@@ -269,12 +297,5 @@
             android:layout_marginTop="4dp"
             android:text="数据来源：ECDICT (MIT)、CC-CEDICT (CC BY-SA 4.0)、Oxford 3000/5000 词表、WordNet。" />
 
-        <Button
-            android:id="@+id/btnBack"
-            style="@style/BtnSecondary"
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:layout_marginTop="10dp"
-            android:text="返回" />
     </LinearLayout>
 </ScrollView>

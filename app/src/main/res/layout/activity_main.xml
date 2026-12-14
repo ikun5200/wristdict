@@ -11,26 +11,49 @@
         android:orientation="vertical"
         android:padding="@dimen/page_pad">
 
-        <TextView
-            android:id="@+id/tvTitle"
-            style="@style/TxtTitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="腕上词典" />
-
-        <TextView
-            android:id="@+id/tvStatus"
-            style="@style/TxtDim"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textSize="12sp"
-            android:text="简洁版 · 未登录" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/TxtTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="腕上词典" />
+
+                <TextView
+                    android:id="@+id/tvStatus"
+                    style="@style/TxtDim"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textSize="11sp"
+                    android:text="简洁版 · 未登录" />
+            </LinearLayout>
+
+            <ImageView
+                android:id="@+id/btnSearchIcon"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/ripple_circle"
+                android:padding="12dp"
+                android:src="@drawable/ic_speaker"
+                android:tint="?attr/textDim"
+                android:visibility="gone" />
+        </LinearLayout>
 
         <LinearLayout
             android:id="@+id/searchBar"
             android:layout_width="match_parent"
             android:layout_height="@dimen/btn_h"
-            android:layout_marginTop="@dimen/gap_lg"
+            android:layout_marginTop="@dimen/gap"
             android:background="@drawable/ripple_card"
             android:clickable="true"
             android:focusable="true"
@@ -42,127 +65,8 @@
                 style="@style/TxtDim"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="查单词、中文或句子"
+                android:text="查单词或中文词语"
                 android:textSize="16sp" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/gap"
-            android:orientation="horizontal">
-
-            <LinearLayout
-                android:id="@+id/cardWordbook"
-                style="@style/CardClickable"
-                android:layout_width="0dp"
-                android:layout_height="72dp"
-                android:layout_marginEnd="@dimen/gap_sm"
-                android:layout_weight="1"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:orientation="vertical">
-
-                <TextView
-                    style="@style/TxtBody"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="生词本"
-                    android:textSize="15sp" />
-
-                <TextView
-                    android:id="@+id/tvWbCount"
-                    style="@style/TxtDim"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="0 个词" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/cardReview"
-                style="@style/CardClickable"
-                android:layout_width="0dp"
-                android:layout_height="72dp"
-                android:layout_weight="1"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:orientation="vertical">
-
-                <TextView
-                    style="@style/TxtBody"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="今日复习"
-                    android:textSize="15sp" />
-
-                <TextView
-                    android:id="@+id/tvDueCount"
-                    style="@style/TxtDim"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="0 个待复习" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <LinearLayout
-                android:id="@+id/cardAi"
-                style="@style/CardClickable"
-                android:layout_width="0dp"
-                android:layout_height="72dp"
-                android:layout_marginEnd="@dimen/gap_sm"
-                android:layout_weight="1"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:orientation="vertical">
-
-                <TextView
-                    style="@style/TxtBody"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="AI 助手"
-                    android:textColor="@color/accent"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    style="@style/TxtDim"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="解释 · 造句 · 翻译" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/cardSettings"
-                style="@style/CardClickable"
-                android:layout_width="0dp"
-                android:layout_height="72dp"
-                android:layout_weight="1"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center_vertical"
-                android:orientation="vertical">
-
-                <TextView
-                    style="@style/TxtBody"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="设置"
-                    android:textSize="15sp" />
-
-                <TextView
-                    style="@style/TxtDim"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="词库 · 账号 · 显示" />
-            </LinearLayout>
         </LinearLayout>
 
         <TextView
@@ -184,6 +88,124 @@
             android:layout_height="wrap_content"
             android:text="还没有查询记录" />
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/gap"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:id="@+id/cardWordbook"
+                style="@style/CardClickable"
+                android:layout_width="0dp"
+                android:layout_height="68dp"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/TxtBody"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="生词本"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/tvWbCount"
+                    style="@style/TxtDim"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textSize="11sp"
+                    android:text="0" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/cardReview"
+                style="@style/CardClickable"
+                android:layout_width="0dp"
+                android:layout_height="68dp"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/TxtBody"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="复习"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/tvDueCount"
+                    style="@style/TxtDim"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textSize="11sp"
+                    android:text="0" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/cardAi"
+                style="@style/CardClickable"
+                android:layout_width="0dp"
+                android:layout_height="68dp"
+                android:layout_marginEnd="6dp"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/TxtBody"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="AI"
+                    android:textColor="@color/accent"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    style="@style/TxtDim"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="6 模式"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/cardSettings"
+                style="@style/CardClickable"
+                android:layout_width="0dp"
+                android:layout_height="68dp"
+                android:layout_weight="1"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/TxtBody"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="设置"
+                    android:textSize="14sp" />
+
+                <TextView
+                    style="@style/TxtDim"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="账号"
+                    android:textSize="11sp" />
+            </LinearLayout>
+        </LinearLayout>
+
         <TextView
             style="@style/SectionLabel"
             android:layout_width="wrap_content"
@@ -194,32 +216,39 @@
             android:id="@+id/cardDaily"
             style="@style/CardClickable"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="52dp"
             android:clickable="true"
             android:focusable="true"
-            android:orientation="vertical">
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/card_pad"
+            android:paddingEnd="@dimen/card_pad">
 
             <TextView
                 android:id="@+id/tvDailyWord"
-                style="@style/TxtTitle"
+                style="@style/TxtBody"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textSize="20sp" />
+                android:textSize="16sp"
+                android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/tvDailyPhon"
                 style="@style/TxtDim"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textSize="12sp" />
+                android:layout_marginStart="8dp"
+                android:textSize="11sp" />
 
             <TextView
                 android:id="@+id/tvDailyTrans"
                 style="@style/TxtDim"
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:maxLines="2" />
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1" />
         </LinearLayout>
 
         <TextView
@@ -230,6 +259,6 @@
             android:layout_marginTop="@dimen/gap_lg"
             android:gravity="center"
             android:textSize="11sp"
-            android:text="v1.1.0" />
+            android:text="v1.2.0" />
     </LinearLayout>
 </ScrollView>

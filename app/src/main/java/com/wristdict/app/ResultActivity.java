@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.util.TypedValue;
 import android.view.View;
 import android.widget.Button;
+import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -20,7 +21,8 @@ public class ResultActivity extends BaseActivity {
     private String word;
     private Db db;
     private TextView tvWord, tvPhon, tvTrans, tvDef, tvRel, tvSource, tvExamplesBtn;
-    private Button btnStar, btnSpeak, btnExamples, btnAssist;
+    private ImageButton btnStar, btnSpeak;
+    private Button btnExamples, btnAssist;
     private LinearLayout chips, examples;
     private Db.Entry entry;
     private boolean saved;
@@ -49,9 +51,7 @@ public class ResultActivity extends BaseActivity {
         findViewById(R.id.btnAiExamples).setOnClickListener(v -> openAi("examples"));
 
         tvWord.setText(word);
-        btnStar.setTextSize(13);
-        btnSpeak.setTextSize(13);
-        btnSpeak.setText("发音");
+        findViewById(R.id.btnBack).setOnClickListener(v -> finish());
         btnStar.setOnClickListener(v -> toggleStar());
         btnSpeak.setOnClickListener(v -> Tts.speak(this, word));
         btnExamples.setOnClickListener(v -> {
@@ -73,6 +73,7 @@ public class ResultActivity extends BaseActivity {
         chips.setVisibility(View.GONE);
         examples.removeAllViews();
         btnExamples.setVisibility(View.GONE);
+        findViewById(R.id.tvExamplesLabel).setVisibility(View.VISIBLE);
         btnAssist.setVisibility(View.GONE);
         tvSource.setText("");
 
@@ -168,9 +169,16 @@ public class ResultActivity extends BaseActivity {
         if (tags.isEmpty() && e.tag != null) {
             for (String t : e.tag.split(" ")) if (!t.isEmpty()) tags.add(t);
         }
-        for (String t : tags) chips.addView(chip(bookName(t)));
+        int shown = 0;
+        for (String t : tags) {
+            if (shown >= 4) break;
+            chips.addView(chip(bookName(t)));
+            shown++;
+        }
+        if (tags.size() > 4) chips.addView(chip("+" + (tags.size() - 4)));
         chips.setVisibility(chips.getChildCount() > 0 ? View.VISIBLE : View.GONE);
 
+        findViewById(R.id.tvExamplesLabel).setVisibility(ex.isEmpty() ? View.GONE : View.VISIBLE);
         if (!ex.isEmpty()) {
             btnExamples.setText("展开");
             btnExamples.setVisibility(View.VISIBLE);
@@ -193,8 +201,7 @@ public class ResultActivity extends BaseActivity {
         }
 
         saved = db.isSaved(e.word);
-        btnStar.setText(saved ? "已收藏" : "收藏");
-        btnStar.setTextColor(saved ? 0xFFF0B429 : appColor(R.attr.textMain));
+        btnStar.setColorFilter(saved ? 0xFFF0B429 : appColor(R.attr.textMain));
         String pack = App.get(this).pack();
         String packName = "mini".equals(pack) ? "简洁版" : "standard".equals(pack) ? "标准版"
                 : "full".equals(pack) ? "完整版" : pack;
@@ -276,12 +283,12 @@ public class ResultActivity extends BaseActivity {
             db.save(entry.word, entry.translation);
             saved = true;
         }
-        btnStar.setText(saved ? "已收藏" : "收藏");
-        btnStar.setTextColor(saved ? 0xFFF0B429 : appColor(R.attr.textMain));
+        btnStar.setColorFilter(saved ? 0xFFF0B429 : appColor(R.attr.textMain));
         toast(saved ? "已加入生词本" : "已移除");
     }
 
     private void assist() {
+        if (!ensureLogin()) return;
         btnAssist.setEnabled(false);
         btnAssist.setText("识别中…");
         run(() -> {

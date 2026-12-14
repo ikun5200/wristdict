@@ -6,15 +6,16 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class ReviewActivity extends BaseActivity {
 
     private Db db;
-    private List<Db.Word> queue;
-    private int index;
+    private final List<Db.Word> queue = new ArrayList<>();
+    private int index, good, hard, again;
     private boolean revealed;
-    private TextView tvProgress, tvWord, tvPhon, tvMeaning, tvTap;
+    private TextView tvProgress, tvWord, tvPhon, tvMeaning, tvTap, tvStats, tvDoneStats;
     private LinearLayout actions, done;
     private View card;
 
@@ -28,28 +29,32 @@ public class ReviewActivity extends BaseActivity {
         tvPhon = findViewById(R.id.tvPhonetic);
         tvMeaning = findViewById(R.id.tvMeaning);
         tvTap = findViewById(R.id.tvTapHint);
+        tvStats = findViewById(R.id.tvStats);
+        tvDoneStats = findViewById(R.id.tvDoneStats);
         actions = findViewById(R.id.actions);
         done = findViewById(R.id.done);
         card = findViewById(R.id.card);
 
+        findViewById(R.id.btnBack).setOnClickListener(v -> finish());
         card.setOnClickListener(v -> reveal());
         findViewById(R.id.btnAgain).setOnClickListener(v -> grade(0));
         findViewById(R.id.btnHard).setOnClickListener(v -> grade(3));
         findViewById(R.id.btnGood).setOnClickListener(v -> grade(5));
         findViewById(R.id.btnDone).setOnClickListener(v -> finish());
-
-        run(() -> {
-            List<Db.Word> due = db.words(true);
-            ui(() -> {
-                queue = due;
-                index = 0;
-                if (queue.isEmpty()) {
-                    showDone();
-                } else {
-                    show();
-                }
-            });
+        findViewById(R.id.btnAgainRound).setOnClickListener(v -> {
+            List<Db.Word> again2 = db.words(true);
+            if (again2.isEmpty()) again2 = db.words(false);
+            start(again2);
         });
+        start(db.words(true));
+    }
+
+    private void start(List<Db.Word> list) {
+        queue.clear();
+        queue.addAll(list);
+        index = 0; good = 0; hard = 0; again = 0;
+        if (queue.isEmpty()) showDone();
+        else show();
     }
 
     private void show() {
@@ -60,6 +65,7 @@ public class ReviewActivity extends BaseActivity {
         revealed = false;
         Db.Word w = queue.get(index);
         tvProgress.setText((index + 1) + " / " + queue.size());
+        tvStats.setText("✓ " + good + "  ~ " + hard + "  ✗ " + again);
         tvWord.setText(w.word);
         Db.Entry e = db.lookup(w.word);
         tvPhon.setText(e == null ? "" : e.phonetic);
@@ -71,6 +77,7 @@ public class ReviewActivity extends BaseActivity {
         done.setVisibility(View.GONE);
         card.setVisibility(View.VISIBLE);
         tvProgress.setVisibility(View.VISIBLE);
+        tvStats.setVisibility(View.VISIBLE);
         Tts.speak(this, w.word);
     }
 
@@ -84,16 +91,26 @@ public class ReviewActivity extends BaseActivity {
 
     private void grade(int quality) {
         if (index >= queue.size()) return;
-        String word = queue.get(index).word;
-        db.review(word, quality);
+        Db.Word w = queue.get(index);
+        db.review(w.word, quality);
+        if (quality < 3) {
+            again++;
+            queue.add(w);
+        } else if (quality == 3) {
+            hard++;
+        } else {
+            good++;
+        }
         index++;
         show();
     }
 
     private void showDone() {
         tvProgress.setText("完成");
+        tvStats.setVisibility(View.GONE);
         card.setVisibility(View.GONE);
         actions.setVisibility(View.GONE);
         done.setVisibility(View.VISIBLE);
+        tvDoneStats.setText("认识 " + good + " · 模糊 " + hard + " · 不认识 " + again);
     }
 }
