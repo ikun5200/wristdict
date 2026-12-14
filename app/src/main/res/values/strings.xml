@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">腕上词典</string>
+    <string name="search_hint">查单词或中文</string>
+    <string name="voice_hold">按住说话</string>
+    <string name="empty_wordbook">生词本还是空的\n在词条页点星标收藏</string>
+</resources>

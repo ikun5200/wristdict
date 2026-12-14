@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="pageColor" format="color" />
+    <attr name="cardColor" format="color" />
+    <attr name="textMain" format="color" />
+    <attr name="textDim" format="color" />
+    <attr name="dividerColor" format="color" />
+</resources>

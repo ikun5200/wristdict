@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/pageColor"
+    android:orientation="vertical"
+    android:padding="@dimen/page_pad">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/TxtTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="生词本" />
+
+            <TextView
+                android:id="@+id/tvCount"
+                style="@style/TxtDim"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="0 个词 · 0 个待复习" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btnReview"
+            style="@style/BtnPrimary"
+            android:layout_width="112dp"
+            android:layout_height="52dp"
+            android:text="开始复习" />
+    </LinearLayout>
+
+    <ListView
+        android:id="@+id/list"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="@dimen/gap"
+        android:layout_weight="1"
+        android:divider="?attr/dividerColor"
+        android:dividerHeight="1px"
+        android:listSelector="?android:selectableItemBackground" />
+
+    <TextView
+        android:id="@+id/tvEmpty"
+        style="@style/TxtDim"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:text="生词本还是空的\n在词条页点星标收藏" />
+
+    <Button
+        android:id="@+id/btnBack"
+        style="@style/BtnSecondary"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:text="返回" />
+</LinearLayout>

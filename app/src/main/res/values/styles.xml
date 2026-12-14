@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.WristDict" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="pageColor">@color/bg_dark</item>
+        <item name="cardColor">@color/card_dark</item>
+        <item name="textMain">@color/text_dark</item>
+        <item name="textDim">@color/text_dim_dark</item>
+        <item name="dividerColor">@color/divider_dark</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:windowBackground">@color/bg_dark</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:statusBarColor">@color/bg_dark</item>
+        <item name="android:navigationBarColor">@color/bg_dark</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+    <style name="Theme.WristDict.Light" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="pageColor">@color/bg_light</item>
+        <item name="cardColor">@color/card_light</item>
+        <item name="textMain">@color/text_light</item>
+        <item name="textDim">@color/text_dim_light</item>
+        <item name="dividerColor">@color/divider_light</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:windowBackground">@color/bg_light</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:statusBarColor">@color/bg_light</item>
+        <item name="android:navigationBarColor">@color/bg_light</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+
+    <style name="BtnPrimary">
+        <item name="android:layout_height">@dimen/btn_h</item>
+        <item name="android:minHeight">@dimen/touch</item>
+        <item name="android:background">@drawable/bg_primary</item>
+        <item name="android:textColor">@color/on_accent</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingStart">10dp</item>
+        <item name="android:paddingEnd">10dp</item>
+    </style>
+
+    <style name="BtnSecondary">
+        <item name="android:layout_height">@dimen/btn_h_sm</item>
+        <item name="android:minHeight">@dimen/touch</item>
+        <item name="android:background">@drawable/bg_secondary</item>
+        <item name="android:textColor">?attr/textMain</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingStart">10dp</item>
+        <item name="android:paddingEnd">10dp</item>
+    </style>
+
+    <style name="BtnDanger">
+        <item name="android:layout_height">@dimen/btn_h_sm</item>
+        <item name="android:minHeight">@dimen/touch</item>
+        <item name="android:background">@drawable/bg_danger</item>
+        <item name="android:textColor">@color/danger</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:gravity">center</item>
+    </style>
+
+    <style name="Input">
+        <item name="android:layout_height">@dimen/btn_h</item>
+        <item name="android:background">@drawable/bg_input</item>
+        <item name="android:textColor">?attr/textMain</item>
+        <item name="android:textColorHint">?attr/textDim</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:singleLine">true</item>
+    </style>
+
+    <style name="Card">
+        <item name="android:background">@drawable/bg_card</item>
+        <item name="android:padding">@dimen/card_pad</item>
+        <item name="android:layout_marginBottom">@dimen/gap</item>
+    </style>
+
+    <style name="TxtTitle">
+        <item name="android:textColor">?attr/textMain</item>
+        <item name="android:textSize">@dimen/text_title</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TxtBody">
+        <item name="android:textColor">?attr/textMain</item>
+        <item name="android:textSize">@dimen/text_body</item>
+    </style>
+
+    <style name="TxtDim">
+        <item name="android:textColor">?attr/textDim</item>
+        <item name="android:textSize">@dimen/text_small</item>
+    </style>
+
+    <style name="Chip">
+        <item name="android:background">@drawable/bg_chip</item>
+        <item name="android:textColor">?attr/textDim</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:paddingStart">9dp</item>
+        <item name="android:paddingEnd">9dp</item>
+        <item name="android:paddingTop">3dp</item>
+        <item name="android:paddingBottom">3dp</item>
+        <item name="android:layout_marginEnd">6dp</item>
+        <item name="android:layout_marginBottom">6dp</item>
+    </style>
+
+    <style name="IconCircle">
+        <item name="android:layout_width">@dimen/btn_h</item>
+        <item name="android:layout_height">@dimen/btn_h</item>
+        <item name="android:background">@drawable/bg_circle2</item>
+        <item name="android:textColor">?attr/textMain</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
+</resources>
