@@ -151,17 +151,19 @@ public class Db {
     // ------------------------------------------------------------ user db
     private static class UserDb extends SQLiteOpenHelper {
         UserDb(Context c) {
-            super(c, "user.db", null, 1);
+            super(c, "user.db", null, 2);
         }
 
         @Override
         public void onCreate(SQLiteDatabase db) {
             db.execSQL("CREATE TABLE wordbook(word TEXT PRIMARY KEY, trans TEXT, added_at INTEGER,"
                     + " box INTEGER DEFAULT 0, due INTEGER, reps INTEGER DEFAULT 0, lapses INTEGER DEFAULT 0)");
+            db.execSQL("CREATE TABLE history(word TEXT PRIMARY KEY, ts INTEGER)");
         }
 
         @Override
         public void onUpgrade(SQLiteDatabase db, int o, int n) {
+            if (o < 2) db.execSQL("CREATE TABLE IF NOT EXISTS history(word TEXT PRIMARY KEY, ts INTEGER)");
         }
     }
 
@@ -320,6 +322,30 @@ public class Db {
         } finally {
             db.close();
         }
+    }
+
+    public void addHistory(String word) {
+        if (word == null || word.trim().isEmpty()) return;
+        SQLiteDatabase db = udb().getWritableDatabase();
+        ContentValues v = new ContentValues();
+        v.put("word", word.trim());
+        v.put("ts", System.currentTimeMillis());
+        db.insertWithOnConflict("history", null, v, SQLiteDatabase.CONFLICT_REPLACE);
+        db.execSQL("DELETE FROM history WHERE word NOT IN "
+                + "(SELECT word FROM history ORDER BY ts DESC LIMIT 50)");
+        db.close();
+    }
+
+    public List<String> recent(int limit) {
+        List<String> out = new ArrayList<>();
+        SQLiteDatabase db = udb().getReadableDatabase();
+        try (Cursor c = db.rawQuery("SELECT word FROM history ORDER BY ts DESC LIMIT ?",
+                new String[]{String.valueOf(limit)})) {
+            while (c.moveToNext()) out.add(c.getString(0));
+        } finally {
+            db.close();
+        }
+        return out;
     }
 
     public String exportJson() {

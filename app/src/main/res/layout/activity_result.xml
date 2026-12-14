@@ -25,43 +25,47 @@
 
                 <TextView
                     android:id="@+id/tvWord"
-                    style="@style/TxtTitle"
+                    style="@style/TxtH1"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textSize="26sp" />
+                    android:layout_height="wrap_content" />
 
                 <TextView
                     android:id="@+id/tvPhonetic"
                     style="@style/TxtDim"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" />
+                    android:layout_height="wrap_content"
+                    android:textSize="12sp" />
             </LinearLayout>
-
-            <Button
-                android:id="@+id/btnSpeak"
-                style="@style/IconCircle"
-                android:layout_width="56dp"
-                android:layout_height="56dp"
-                android:text="🔊"
-                android:textSize="22sp" />
 
             <Button
                 android:id="@+id/btnStar"
                 style="@style/IconCircle"
-                android:layout_width="56dp"
-                android:layout_height="56dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:text="收藏" />
+
+            <Button
+                android:id="@+id/btnSpeak"
+                style="@style/IconCircle"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:layout_marginStart="8dp"
-                android:text="☆"
-                android:textSize="24sp" />
+                android:text="发音" />
         </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1px"
+            android:layout_marginTop="@dimen/gap"
+            android:background="?attr/dividerColor" />
 
         <TextView
             android:id="@+id/tvTrans"
             style="@style/TxtBody"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/gap_lg"
-            android:textSize="18sp" />
+            android:layout_marginTop="@dimen/gap"
+            android:textSize="17sp" />
 
         <TextView
             android:id="@+id/tvDef"
@@ -74,8 +78,67 @@
             android:id="@+id/chips"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="10dp"
             android:orientation="horizontal"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/gap"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnAiExplain"
+                style="@style/BtnSecondary"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_weight="1"
+                android:text="AI 解释" />
+
+            <Button
+                android:id="@+id/btnAiExamples"
+                style="@style/BtnSecondary"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:text="AI 造句" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/gap"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/SectionLabel"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="0dp"
+                android:layout_marginBottom="0dp"
+                android:layout_weight="1"
+                android:text="例句" />
+
+            <Button
+                android:id="@+id/btnExamples"
+                style="@style/BtnSecondary"
+                android:layout_width="96dp"
+                android:layout_height="44dp"
+                android:minHeight="44dp"
+                android:text="展开"
+                android:textSize="13sp"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/examples"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:orientation="vertical"
             android:visibility="gone" />
 
         <TextView
@@ -83,24 +146,8 @@
             style="@style/TxtDim"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp" />
-
-        <Button
-            android:id="@+id/btnExamples"
-            style="@style/BtnSecondary"
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
             android:layout_marginTop="@dimen/gap"
-            android:text="例句"
-            android:visibility="gone" />
-
-        <LinearLayout
-            android:id="@+id/examples"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:orientation="vertical"
-            android:visibility="gone" />
+            android:textSize="13sp" />
 
         <Button
             android:id="@+id/btnAssist"
@@ -116,7 +163,8 @@
             style="@style/TxtDim"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:gravity="center" />
+            android:layout_marginTop="@dimen/gap_lg"
+            android:gravity="center"
+            android:textSize="11sp" />
     </LinearLayout>
 </ScrollView>

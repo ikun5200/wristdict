@@ -4,15 +4,17 @@
     <color name="on_accent">#06121F</color>
     <color name="ok">#39D353</color>
     <color name="warn">#F0B429</color>
-    <color name="danger">#F85149</color>
+    <color name="danger">#FF6B6B</color>
     <color name="bg_dark">#000000</color>
-    <color name="card_dark">#14171C</color>
-    <color name="text_dark">#E8EAED</color>
-    <color name="text_dim_dark">#98A2B0</color>
-    <color name="divider_dark">#262B33</color>
+    <color name="card_dark">#16181D</color>
+    <color name="card2_dark">#1E222A</color>
+    <color name="text_dark">#ECEEF1</color>
+    <color name="text_dim_dark">#9AA4B2</color>
+    <color name="divider_dark">#262A31</color>
     <color name="bg_light">#FFFFFF</color>
-    <color name="card_light">#F4F5F7</color>
-    <color name="text_light">#111418</color>
-    <color name="text_dim_light">#5C6675</color>
-    <color name="divider_light">#E2E5EA</color>
+    <color name="card_light">#F3F4F6</color>
+    <color name="card2_light">#E9EBEF</color>
+    <color name="text_light">#12151A</color>
+    <color name="text_dim_light">#5F6875</color>
+    <color name="divider_light">#E1E4E9</color>
 </resources>

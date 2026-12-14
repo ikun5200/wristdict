@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.res.Configuration;
 import android.os.Bundle;
+import android.util.TypedValue;
 import android.widget.Toast;
 
 public class BaseActivity extends Activity {
@@ -31,5 +32,15 @@ public class BaseActivity extends Activity {
 
     protected void ui(Runnable r) {
         runOnUiThread(r);
+    }
+
+    protected int colorAttr(int attr) {
+        TypedValue tv = new TypedValue();
+        if (getTheme().resolveAttribute(attr, tv, true) && tv.data != 0) return tv.data;
+        return 0xFF9AA4B2;
+    }
+
+    protected int dp(int v) {
+        return (int) (v * getResources().getDisplayMetrics().density);
     }
 }

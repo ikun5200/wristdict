@@ -88,6 +88,11 @@ public class Api {
                 "{\"text\":\"" + esc(text) + "\",\"target\":\"" + target + "\"}");
     }
 
+    public static String ai(Context c, String mode, String text, String target) throws IOException {
+        return post(c, "/api/v1/ai", "{\"mode\":\"" + esc(mode) + "\",\"text\":\""
+                + esc(text) + "\",\"target\":\"" + esc(target) + "\"}");
+    }
+
     public static String health(Context c) throws IOException {
         return get(c, "/health");
     }

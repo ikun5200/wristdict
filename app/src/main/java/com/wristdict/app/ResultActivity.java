@@ -1,5 +1,6 @@
 package com.wristdict.app;
 
+import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.util.TypedValue;
@@ -44,6 +45,8 @@ public class ResultActivity extends BaseActivity {
         btnSpeak = findViewById(R.id.btnSpeak);
         btnExamples = findViewById(R.id.btnExamples);
         btnAssist = findViewById(R.id.btnAssist);
+        findViewById(R.id.btnAiExplain).setOnClickListener(v -> openAi("explain"));
+        findViewById(R.id.btnAiExamples).setOnClickListener(v -> openAi("examples"));
 
         tvWord.setText(word);
         btnStar.setTextSize(13);
@@ -54,6 +57,7 @@ public class ResultActivity extends BaseActivity {
         btnExamples.setOnClickListener(v -> {
             boolean show = examples.getVisibility() != View.VISIBLE;
             examples.setVisibility(show ? View.VISIBLE : View.GONE);
+            btnExamples.setText(show ? "收起" : "展开");
         });
         btnAssist.setOnClickListener(v -> assist());
         load(word);
@@ -143,11 +147,15 @@ public class ResultActivity extends BaseActivity {
             btnAssist.setVisibility(View.VISIBLE);
             tvSource.setText("本地 + 在线均无结果");
             btnStar.setVisibility(View.GONE);
+            findViewById(R.id.btnAiExplain).setVisibility(View.GONE);
+            findViewById(R.id.btnAiExamples).setVisibility(View.GONE);
             return;
         }
         btnStar.setVisibility(View.VISIBLE);
         tvWord.setText(e.word);
         tvPhon.setText(e.phonetic);
+        findViewById(R.id.btnAiExplain).setVisibility(View.VISIBLE);
+        findViewById(R.id.btnAiExamples).setVisibility(View.VISIBLE);
         String cn = e.translation == null ? "" : e.translation;
         String en = e.definition == null ? "" : e.definition;
         tvTrans.setText(cn.isEmpty() ? en : cn);
@@ -164,7 +172,7 @@ public class ResultActivity extends BaseActivity {
         chips.setVisibility(chips.getChildCount() > 0 ? View.VISIBLE : View.GONE);
 
         if (!ex.isEmpty()) {
-            btnExamples.setText("例句 " + ex.size() + " 条");
+            btnExamples.setText("展开");
             btnExamples.setVisibility(View.VISIBLE);
             for (String[] x : ex) {
                 LinearLayout box = new LinearLayout(this);
@@ -251,8 +259,12 @@ public class ResultActivity extends BaseActivity {
         return Color.GRAY;
     }
 
-    private int dp(int v) {
-        return (int) (v * getResources().getDisplayMetrics().density);
+    private void openAi(String mode) {
+        Intent i = new Intent(this, AiActivity.class);
+        i.putExtra("word", entry == null ? word : entry.word);
+        i.putExtra("mode", mode);
+        i.putExtra("auto", true);
+        startActivity(i);
     }
 
     private void toggleStar() {

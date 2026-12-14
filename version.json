@@ -1,6 +1,6 @@
 {
-  "versionCode": 1,
-  "versionName": "1.0.0",
-  "url": "https://github.com/ikun5200/wristdict/releases/download/v1.0.0/wristdict-1.0.0.apk",
-  "notes": "首个版本：查词、发音、例句、生词本、SM-2 复习、三档词库、账号同步、AI 纠错。"
+  "versionCode": 2,
+  "versionName": "1.1.0",
+  "url": "https://github.com/ikun5200/wristdict/releases/download/v1.1.0/wristdict-1.1.0.apk",
+  "notes": "排版重构、AI 助手六种模式、最近查询、波纹反馈。"
 }

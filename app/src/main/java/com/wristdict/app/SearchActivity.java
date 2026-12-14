@@ -31,12 +31,14 @@ public class SearchActivity extends BaseActivity {
     private ArrayAdapter<String> adapter;
     private MediaRecorder recorder;
     private File voiceFile;
+    private Db db;
     private boolean recording;
 
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         setContentView(R.layout.activity_search);
+        db = new Db(this);
         et = findViewById(R.id.etWord);
         list = findViewById(R.id.listSuggest);
         adapter = new ArrayAdapter<>(this, R.layout.item_suggest, R.id.tvSuggest, new ArrayList<>());
@@ -104,6 +106,7 @@ public class SearchActivity extends BaseActivity {
     private void open(String w) {
         w = w == null ? "" : w.trim();
         if (w.isEmpty()) return;
+        db.addHistory(w);
         Intent i = new Intent(this, ResultActivity.class);
         i.putExtra("word", w);
         startActivity(i);
