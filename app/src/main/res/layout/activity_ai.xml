@@ -6,7 +6,7 @@
     android:orientation="vertical"
     android:paddingStart="@dimen/page_pad"
     android:paddingEnd="@dimen/page_pad"
-    android:paddingTop="@dimen/page_pad"
+    android:paddingTop="12dp"
     android:paddingBottom="10dp">
 
     <LinearLayout
@@ -55,83 +55,6 @@
             android:textSize="12sp" />
     </LinearLayout>
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:orientation="horizontal">
-
-        <Button
-            android:id="@+id/mExplain"
-            style="@style/BtnSecondary"
-            android:layout_width="0dp"
-            android:layout_height="44dp"
-            android:layout_weight="1"
-            android:text="解释"
-            android:textSize="13sp" />
-
-        <Button
-            android:id="@+id/mExamples"
-            style="@style/BtnSecondary"
-            android:layout_width="0dp"
-            android:layout_height="44dp"
-            android:layout_marginStart="6dp"
-            android:layout_weight="1"
-            android:text="造句"
-            android:textSize="13sp" />
-
-        <Button
-            android:id="@+id/mTranslate"
-            style="@style/BtnSecondary"
-            android:layout_width="0dp"
-            android:layout_height="44dp"
-            android:layout_marginStart="6dp"
-            android:layout_weight="1"
-            android:text="翻译"
-            android:textSize="13sp" />
-
-        <Button
-            android:id="@+id/mCompare"
-            style="@style/BtnSecondary"
-            android:layout_width="0dp"
-            android:layout_height="44dp"
-            android:layout_marginStart="6dp"
-            android:layout_weight="1"
-            android:text="辨析"
-            android:textSize="13sp" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="5dp"
-        android:orientation="horizontal">
-
-        <Button
-            android:id="@+id/mGrammar"
-            style="@style/BtnSecondary"
-            android:layout_width="0dp"
-            android:layout_height="44dp"
-            android:layout_weight="1"
-            android:text="纠错"
-            android:textSize="13sp" />
-
-        <Button
-            android:id="@+id/mQuiz"
-            style="@style/BtnSecondary"
-            android:layout_width="0dp"
-            android:layout_height="44dp"
-            android:layout_marginStart="6dp"
-            android:layout_weight="1"
-            android:text="出题"
-            android:textSize="13sp" />
-
-        <View
-            android:layout_width="0dp"
-            android:layout_height="1dp"
-            android:layout_weight="2.1" />
-    </LinearLayout>
-
     <ScrollView
         android:id="@+id/chatScroll"
         android:layout_width="match_parent"
@@ -154,8 +77,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:lineSpacingMultiplier="1.4"
-                android:text="选一个模式，输入单词或句子后点「发送」。\n支持连续追问；长按 AI 气泡可复制。" />
+                android:lineSpacingMultiplier="1.45"
+                android:text="直接输入问题，或点下方「拍照 / 相册」识图。&#10;左下角可切换解释、造句、翻译等模式；长按 AI 气泡可复制。" />
         </LinearLayout>
     </ScrollView>
 
@@ -163,7 +86,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
-        android:gravity="bottom"
+        android:gravity="center_vertical"
         android:orientation="horizontal">
 
         <EditText
@@ -182,10 +105,49 @@
         <Button
             android:id="@+id/btnAsk"
             style="@style/BtnPrimary"
-            android:layout_width="72dp"
+            android:layout_width="68dp"
             android:layout_height="52dp"
             android:layout_marginStart="8dp"
             android:text="发送"
             android:textSize="15sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/btnMode"
+            style="@style/BtnSecondary"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:text="模式：解释 ▾"
+            android:textSize="14sp" />
+
+        <ImageButton
+            android:id="@+id/btnGallery"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/ripple_circle"
+            android:contentDescription="相册"
+            android:padding="12dp"
+            android:src="@drawable/ic_gallery"
+            android:tint="?attr/textMain" />
+
+        <ImageButton
+            android:id="@+id/btnCamera"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="4dp"
+            android:background="@drawable/ripple_circle"
+            android:contentDescription="拍照"
+            android:padding="12dp"
+            android:src="@drawable/ic_camera"
+            android:tint="@color/accent" />
     </LinearLayout>
 </LinearLayout>

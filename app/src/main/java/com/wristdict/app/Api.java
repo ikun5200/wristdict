@@ -30,6 +30,7 @@ public class Api {
         conn.setConnectTimeout(10000);
         conn.setReadTimeout(30000);
         conn.setRequestProperty("Accept", "application/json");
+        conn.setRequestProperty("User-Agent", "WristDict/" + BuildConfig.VERSION_NAME + " (Android)");
         String token = App.get(c).token();
         if (!token.isEmpty()) conn.setRequestProperty("Authorization", "Bearer " + token);
         return conn;
@@ -178,6 +179,129 @@ public class Api {
         } finally {
             conn.disconnect();
         }
+    }
+
+    public interface StreamCb {
+        void onDelta(String delta);
+        void onDone(String error);
+    }
+
+    public static class StreamHandle {
+        private volatile HttpURLConnection conn;
+        private volatile boolean cancelled;
+
+        public void cancel() {
+            cancelled = true;
+            HttpURLConnection c = conn;
+            if (c != null) {
+                try {
+                    c.disconnect();
+                } catch (Exception ignored) {
+                }
+            }
+        }
+
+        boolean isCancelled() {
+            return cancelled;
+        }
+
+        void attach(HttpURLConnection c) {
+            conn = c;
+        }
+    }
+
+    public static StreamHandle aiStream(Context c, String mode, String text, String target,
+                                        JSONArray history, StreamCb cb) {
+        final StreamHandle handle = new StreamHandle();
+        final JSONObject body = new JSONObject();
+        try {
+            body.put("mode", mode);
+            body.put("text", text);
+            body.put("target", target);
+            body.put("history", history == null ? new JSONArray() : history);
+        } catch (Exception ignored) {
+        }
+        Thread t = new Thread(() -> {
+            HttpURLConnection conn = null;
+            try {
+                conn = open(c, "/api/v1/ai/stream", "POST");
+                handle.attach(conn);
+                conn.setDoOutput(true);
+                conn.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+                conn.setRequestProperty("Accept", "text/event-stream");
+                conn.setReadTimeout(150000);
+                try (OutputStream out = conn.getOutputStream()) {
+                    out.write(body.toString().getBytes(StandardCharsets.UTF_8));
+                }
+                int code = conn.getResponseCode();
+                if (code >= 400) {
+                    cb.onDone("服务暂时不可用（HTTP " + code + "）");
+                    return;
+                }
+                try (BufferedReader r = new BufferedReader(
+                        new InputStreamReader(conn.getInputStream(), StandardCharsets.UTF_8))) {
+                    String line;
+                    while ((line = r.readLine()) != null) {
+                        if (handle.isCancelled()) break;
+                        line = line.trim();
+                        if (!line.startsWith("data:")) continue;
+                        String d = line.substring(5).trim();
+                        if (d.equals("[DONE]")) break;
+                        try {
+                            JSONObject o = new JSONObject(d);
+                            if (o.has("error")) {
+                                if (!handle.isCancelled()) cb.onDone(o.optString("error"));
+                                return;
+                            }
+                            String delta = o.optString("delta", "");
+                            if (!delta.isEmpty()) cb.onDelta(delta);
+                        } catch (Exception ignored) {
+                        }
+                    }
+                }
+                if (!handle.isCancelled()) cb.onDone(null);
+            } catch (Exception e) {
+                if (!handle.isCancelled()) cb.onDone(friendly(e));
+            } finally {
+                if (conn != null) try { conn.disconnect(); } catch (Exception ignored) {}
+            }
+        }, "ai-stream");
+        t.start();
+        return handle;
+    }
+
+    public static String aiImage(Context c, File img, String text, String mode) throws IOException {
+        String boundary = "----zidian" + System.currentTimeMillis();
+        HttpURLConnection conn = open(c, "/api/v1/ai/image", "POST");
+        conn.setDoOutput(true);
+        conn.setReadTimeout(140000);
+        conn.setRequestProperty("Content-Type", "multipart/form-data; boundary=" + boundary);
+        try (OutputStream out = conn.getOutputStream()) {
+            writeField(out, boundary, "text", text == null ? "" : text);
+            writeField(out, boundary, "mode", mode == null ? "explain" : mode);
+            out.write(("--" + boundary + "\r\n"
+                    + "Content-Disposition: form-data; name=\"image\"; filename=\"photo.jpg\"\r\n"
+                    + "Content-Type: image/jpeg\r\n\r\n").getBytes(StandardCharsets.UTF_8));
+            try (InputStream in = new java.io.FileInputStream(img)) {
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            }
+            out.write(("\r\n--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8));
+        }
+        try {
+            return read(conn);
+        } finally {
+            conn.disconnect();
+        }
+    }
+
+    private static void writeField(OutputStream out, String boundary, String name, String val)
+            throws IOException {
+        out.write(("--" + boundary + "\r\nContent-Disposition: form-data; name=\"" + name
+                + "\"\r\n\r\n").getBytes(StandardCharsets.UTF_8));
+        out.write(val.getBytes(StandardCharsets.UTF_8));
+        out.write("\r\n".getBytes(StandardCharsets.UTF_8));
     }
 
     public static String friendly(Exception e) {

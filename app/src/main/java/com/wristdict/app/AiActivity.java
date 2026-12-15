@@ -1,17 +1,28 @@
 package com.wristdict.app;
 
+import android.Manifest;
+import android.app.AlertDialog;
 import android.content.ClipData;
 import android.content.ClipboardManager;
+import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.provider.MediaStore;
 import android.view.Gravity;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -19,29 +30,46 @@ import android.widget.TextView;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
 public class AiActivity extends BaseActivity {
 
-    private final Map<Button, String> modes = new LinkedHashMap<>();
+    private static final String[] MODE_KEYS = {"explain", "examples", "translate", "compare", "grammar", "quiz"};
+    private static final String[] MODE_LABELS = {"解释", "造句", "翻译", "辨析", "纠错", "出题"};
+    private static final int REQ_CAMERA = 21, REQ_GALLERY = 22, REQ_PERM = 23;
+
     private final List<String[]> history = new ArrayList<>();
     private final Handler timer = new Handler(Looper.getMainLooper());
+    private final Handler uiHandler = new Handler(Looper.getMainLooper());
     private String mode = "explain";
     private EditText et;
-    private Button btnAsk;
+    private Button btnAsk, btnMode;
+    private ImageButton btnCamera, btnGallery;
     private LinearLayout chat;
     private ScrollView chatScroll;
-    private TextView tvEmpty, tvElapsed, tvNew;
-    private View thinkingRow;
+    private TextView tvEmpty, tvElapsed;
+    private View thinkingRow, errorRow;
     private TextView thinkingTv;
-    private View errorRow;
+    private TextView streamingTv;
+    private StringBuilder streamBuf = new StringBuilder();
+    private Api.StreamHandle stream;
+    private boolean streaming, renderScheduled;
     private int seconds;
     private boolean running;
-    private String lastText = "";
-    private String lastMode = "explain";
+    private String lastText = "", lastMode = "explain", lastImageText = "";
+    private File lastImage;
+    private boolean lastWasImage;
+    private Uri cameraUri;
+
+    private final Runnable renderTask = () -> {
+        renderScheduled = false;
+        if (streamingTv != null) streamingTv.setText(Md.render(streamBuf.toString()));
+        scrollBottom();
+    };
 
     @Override
     protected void onCreate(Bundle b) {
@@ -49,24 +77,35 @@ public class AiActivity extends BaseActivity {
         setContentView(R.layout.activity_ai);
         et = findViewById(R.id.etInput);
         btnAsk = findViewById(R.id.btnAsk);
+        btnMode = findViewById(R.id.btnMode);
+        btnCamera = findViewById(R.id.btnCamera);
+        btnGallery = findViewById(R.id.btnGallery);
         chat = findViewById(R.id.chat);
         chatScroll = findViewById(R.id.chatScroll);
         tvEmpty = findViewById(R.id.tvEmpty);
         tvElapsed = findViewById(R.id.tvElapsed);
-        tvNew = findViewById(R.id.tvNew);
 
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
-        tvNew.setOnClickListener(v -> resetConversation());
-
-        modes.put(findViewById(R.id.mExplain), "explain");
-        modes.put(findViewById(R.id.mExamples), "examples");
-        modes.put(findViewById(R.id.mTranslate), "translate");
-        modes.put(findViewById(R.id.mCompare), "compare");
-        modes.put(findViewById(R.id.mGrammar), "grammar");
-        modes.put(findViewById(R.id.mQuiz), "quiz");
-        for (Button btn : modes.keySet()) {
-            btn.setOnClickListener(v -> select(modes.get(btn)));
-        }
+        findViewById(R.id.tvNew).setOnClickListener(v -> resetConversation());
+        btnMode.setOnClickListener(v -> chooseMode());
+        btnAsk.setOnClickListener(v -> {
+            if (streaming) cancelCurrent();
+            else send();
+        });
+        btnCamera.setOnClickListener(v -> {
+            if (!ensureLogin()) return;
+            if (Build.VERSION.SDK_INT < 29
+                    && checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                    != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, REQ_PERM);
+                return;
+            }
+            capture();
+        });
+        btnGallery.setOnClickListener(v -> {
+            if (!ensureLogin()) return;
+            pickGallery();
+        });
 
         Intent i = getIntent();
         String preset = i.getStringExtra("word");
@@ -75,7 +114,6 @@ public class AiActivity extends BaseActivity {
         String m = i.getStringExtra("mode");
         select(m == null ? "explain" : m);
 
-        btnAsk.setOnClickListener(v -> send());
         refreshEmpty();
         if (i.getBooleanExtra("auto", false) && preset != null && !preset.isEmpty()) {
             send();
@@ -95,20 +133,32 @@ public class AiActivity extends BaseActivity {
             tvEmpty.setTextColor(0xFF3EA6FF);
             tvEmpty.setOnClickListener(v -> goLogin());
         } else {
-            tvEmpty.setText("选一个模式，输入单词或句子后点「发送」。\n支持连续追问；长按 AI 气泡可复制。");
+            tvEmpty.setText("直接输入问题，或点下方「拍照 / 相册」识图。\n左下角可切换解释、造句、翻译等模式；长按 AI 气泡可复制。");
             tvEmpty.setTextColor(colorAttr(R.attr.textDim));
             tvEmpty.setOnClickListener(null);
         }
     }
 
+    private void chooseMode() {
+        int cur = 0;
+        for (int i = 0; i < MODE_KEYS.length; i++) if (MODE_KEYS[i].equals(mode)) cur = i;
+        new AlertDialog.Builder(this)
+                .setTitle("选择模式")
+                .setSingleChoiceItems(MODE_LABELS, cur, (d, w) -> {
+                    select(MODE_KEYS[w]);
+                    d.dismiss();
+                })
+                .setNegativeButton("取消", null)
+                .show();
+    }
+
     private void select(String m) {
         mode = m;
-        for (Map.Entry<Button, String> e : modes.entrySet()) {
-            boolean on = e.getValue().equals(m);
-            Button btn = e.getKey();
-            btn.setBackgroundResource(on ? R.drawable.ripple_primary : R.drawable.ripple_secondary);
-            btn.setTextColor(on ? 0xFF06121F : colorAttr(R.attr.textMain));
+        String label = "解释";
+        for (int i = 0; i < MODE_KEYS.length; i++) {
+            if (MODE_KEYS[i].equals(m)) label = MODE_LABELS[i];
         }
+        btnMode.setText("模式：" + label + " ▾");
         switch (m) {
             case "examples": et.setHint("英文单词，生成例句"); break;
             case "translate": et.setHint("中文或英文句子"); break;
@@ -119,6 +169,17 @@ public class AiActivity extends BaseActivity {
         }
     }
 
+    private JSONArray buildHistory() {
+        JSONArray hist = new JSONArray();
+        for (String[] h : history) {
+            try {
+                hist.put(new JSONObject().put("role", h[0]).put("content", h[1]));
+            } catch (Exception ignored) {
+            }
+        }
+        return hist;
+    }
+
     private void send() {
         String text = et.getText().toString().trim();
         if (text.isEmpty()) {
@@ -126,6 +187,7 @@ public class AiActivity extends BaseActivity {
             return;
         }
         if (!ensureLogin()) return;
+        if (streaming) return;
         hideKeyboard();
         et.setText("");
         if (tvEmpty.getVisibility() == View.VISIBLE) tvEmpty.setVisibility(View.GONE);
@@ -133,45 +195,298 @@ public class AiActivity extends BaseActivity {
         request(text, mode);
     }
 
+    // ------------------------------------------------------------ streaming
     private void request(final String text, final String usedMode) {
         lastText = text;
         lastMode = usedMode;
+        lastWasImage = false;
         if (errorRow != null && errorRow.getParent() != null) {
             chat.removeView(errorRow);
             errorRow = null;
         }
-        btnAsk.setEnabled(false);
+        streaming = true;
+        streamBuf.setLength(0);
+        streamingTv = null;
+        btnAsk.setText("停止");
         startThinking();
-        final JSONArray hist = new JSONArray();
-        for (String[] h : history) {
-            try {
-                hist.put(new JSONObject().put("role", h[0]).put("content", h[1]));
-            } catch (Exception ignored) {
+
+        stream = Api.aiStream(this, usedMode, text, "auto", buildHistory(), new Api.StreamCb() {
+            @Override
+            public void onDelta(String delta) {
+                ui(() -> {
+                    if (!streaming) return;
+                    if (streamingTv == null) {
+                        stopThinking();
+                        streamingTv = addBubbleView("", true);
+                    }
+                    streamBuf.append(delta);
+                    if (!renderScheduled) {
+                        renderScheduled = true;
+                        uiHandler.postDelayed(renderTask, 70);
+                    }
+                });
+            }
+
+            @Override
+            public void onDone(String error) {
+                ui(() -> finishStream(error, text));
+            }
+        });
+    }
+
+    private void finishStream(String error, String userText) {
+        if (!streaming) return;
+        streaming = false;
+        stream = null;
+        uiHandler.removeCallbacks(renderTask);
+        renderScheduled = false;
+        stopThinking();
+        btnAsk.setText("发送");
+        String full = streamBuf.toString();
+        if (streamingTv != null) streamingTv.setText(Md.render(full));
+        if (error == null && !full.isEmpty()) {
+            history.add(new String[]{"user", userText});
+            history.add(new String[]{"assistant", full});
+        } else if (full.isEmpty()) {
+            if (streamingTv != null && streamingTv.getParent() != null
+                    && ((View) streamingTv.getParent()).getParent() == chat) {
+                chat.removeView((View) streamingTv.getParent());
+            }
+            showError(error == null ? "AI 没有返回内容" : error);
+        } else {
+            showError(error == null ? "生成中断" : error);
+        }
+        streamingTv = null;
+        streamBuf.setLength(0);
+    }
+
+    private void cancelCurrent() {
+        if (!streaming) return;
+        streaming = false;
+        uiHandler.removeCallbacks(renderTask);
+        renderScheduled = false;
+        if (stream != null) {
+            stream.cancel();
+            stream = null;
+        }
+        stopThinking();
+        btnAsk.setText("发送");
+        String full = streamBuf.toString();
+        if (streamingTv != null) {
+            if (full.isEmpty()) {
+                View row = (View) streamingTv.getParent();
+                if (row != null && row.getParent() == chat) chat.removeView(row);
+            } else {
+                streamingTv.setText(Md.render(full + "\n\n…（已停止）"));
+                history.add(new String[]{"user", lastText});
+                history.add(new String[]{"assistant", full});
             }
         }
+        streamingTv = null;
+        streamBuf.setLength(0);
+    }
+
+    // ------------------------------------------------------------ photo
+    private void capture() {
+        try {
+            ContentValues v = new ContentValues();
+            v.put(MediaStore.Images.Media.DISPLAY_NAME, "zidian_" + System.currentTimeMillis() + ".jpg");
+            v.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+            cameraUri = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
+            if (cameraUri == null) {
+                toast("无法创建照片文件");
+                return;
+            }
+            Intent i = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+            i.putExtra(MediaStore.EXTRA_OUTPUT, cameraUri);
+            i.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivityForResult(i, REQ_CAMERA);
+        } catch (android.content.ActivityNotFoundException e) {
+            toast("设备没有相机，请用相册");
+        } catch (Exception e) {
+            toast("无法打开相机：" + e.getMessage());
+        }
+    }
+
+    private void pickGallery() {
+        try {
+            Intent i = new Intent(Intent.ACTION_GET_CONTENT);
+            i.setType("image/*");
+            i.addCategory(Intent.CATEGORY_OPENABLE);
+            startActivityForResult(Intent.createChooser(i, "选择图片"), REQ_GALLERY);
+        } catch (Exception e) {
+            toast("没有可用的相册");
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (res != RESULT_OK) return;
+        Uri uri = null;
+        if (req == REQ_CAMERA) uri = cameraUri;
+        else if (req == REQ_GALLERY && data != null) uri = data.getData();
+        if (uri == null) return;
+        final Uri fu = uri;
         run(() -> {
             try {
-                String resp = Api.ai(this, usedMode, text, "auto", hist);
+                File out = prepareImage(fu);
+                ui(() -> sendImage(out, et.getText().toString().trim()));
+            } catch (Exception e) {
+                ui(() -> toast("图片读取失败"));
+            }
+        });
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int req, String[] p, int[] r) {
+        super.onRequestPermissionsResult(req, p, r);
+        if (req == REQ_PERM) {
+            if (r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED) capture();
+            else toast("需要存储权限保存照片");
+        }
+    }
+
+    private File prepareImage(Uri uri) throws Exception {
+        BitmapFactory.Options o = new BitmapFactory.Options();
+        o.inJustDecodeBounds = true;
+        try (InputStream in = getContentResolver().openInputStream(uri)) {
+            BitmapFactory.decodeStream(in, null, o);
+        }
+        int sample = 1;
+        while (o.outWidth / sample > 900 || o.outHeight / sample > 900) sample *= 2;
+        BitmapFactory.Options o2 = new BitmapFactory.Options();
+        o2.inSampleSize = sample;
+        Bitmap bmp;
+        try (InputStream in = getContentResolver().openInputStream(uri)) {
+            bmp = BitmapFactory.decodeStream(in, null, o2);
+        }
+        if (bmp == null) throw new Exception("decode");
+        int max = Math.max(bmp.getWidth(), bmp.getHeight());
+        if (max > 900) {
+            float s = 900f / max;
+            bmp = Bitmap.createScaledBitmap(bmp,
+                    Math.round(bmp.getWidth() * s), Math.round(bmp.getHeight() * s), true);
+        }
+        File f = new File(getCacheDir(), "upload.jpg");
+        try (FileOutputStream fos = new FileOutputStream(f)) {
+            bmp.compress(Bitmap.CompressFormat.JPEG, 82, fos);
+        }
+        return f;
+    }
+
+    private void sendImage(File f, String caption) {
+        if (!ensureLogin()) return;
+        if (streaming) {
+            toast("正在处理上一条");
+            return;
+        }
+        hideKeyboard();
+        et.setText("");
+        tvEmpty.setVisibility(View.GONE);
+        addImageBubble(f, caption);
+        requestImage(f, caption);
+    }
+
+    private void requestImage(final File f, final String caption) {
+        lastImage = f;
+        lastImageText = caption;
+        lastWasImage = true;
+        lastText = caption;
+        lastMode = mode;
+        if (errorRow != null && errorRow.getParent() != null) {
+            chat.removeView(errorRow);
+            errorRow = null;
+        }
+        streaming = true;
+        btnAsk.setText("停止");
+        startThinking();
+        final String usedMode = mode;
+        run(() -> {
+            try {
+                String resp = Api.aiImage(this, f, caption, usedMode);
                 String result = new JSONObject(resp).optString("result", "");
-                if (result.isEmpty()) throw new Exception("empty");
-                history.add(new String[]{"user", text});
-                history.add(new String[]{"assistant", result});
                 ui(() -> {
+                    if (!streaming) return;
+                    streaming = false;
                     stopThinking();
+                    btnAsk.setText("发送");
+                    if (result.isEmpty()) {
+                        showError("AI 没有返回内容");
+                        return;
+                    }
                     addBubble(result, true);
-                    btnAsk.setEnabled(true);
+                    history.add(new String[]{"user", caption.isEmpty() ? "（发送了一张图片）" : "（图片）" + caption});
+                    history.add(new String[]{"assistant", result});
                 });
             } catch (Exception e) {
                 ui(() -> {
+                    if (!streaming) return;
+                    streaming = false;
                     stopThinking();
-                    btnAsk.setEnabled(true);
+                    btnAsk.setText("发送");
                     showError(Api.friendly(e));
                 });
             }
         });
     }
 
+    private void addImageBubble(File f, String caption) {
+        LinearLayout row = new LinearLayout(this);
+        row.setGravity(Gravity.END);
+        row.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        row.setPadding(0, dp(4), 0, dp(4));
+
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setBackgroundResource(R.drawable.bg_bubble_ai);
+        box.setPadding(dp(8), dp(8), dp(8), dp(8));
+
+        Bitmap bmp = decodeSmall(f.getAbsolutePath(), 300);
+        ImageView iv = new ImageView(this);
+        int w = Math.min(dp(160), (int) (getResources().getDisplayMetrics().widthPixels * 0.62f));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(w, LinearLayout.LayoutParams.WRAP_CONTENT);
+        iv.setLayoutParams(lp);
+        iv.setAdjustViewBounds(true);
+        iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        iv.setImageBitmap(bmp);
+        box.addView(iv);
+
+        if (caption != null && !caption.isEmpty()) {
+            TextView tv = new TextView(this);
+            tv.setText(caption);
+            tv.setTextSize(14);
+            tv.setTextColor(colorAttr(R.attr.textMain));
+            tv.setPadding(0, dp(4), 0, 0);
+            box.addView(tv);
+        }
+        row.addView(box);
+        chat.addView(row);
+        row.setAlpha(0f);
+        row.setTranslationY(dp(8));
+        row.animate().alpha(1f).translationY(0f).setDuration(200)
+                .setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
+        scrollBottom();
+    }
+
+    private Bitmap decodeSmall(String path, int max) {
+        BitmapFactory.Options o = new BitmapFactory.Options();
+        o.inJustDecodeBounds = true;
+        BitmapFactory.decodeFile(path, o);
+        int sample = 1;
+        while (o.outWidth / sample > max * 2 || o.outHeight / sample > max * 2) sample *= 2;
+        BitmapFactory.Options o2 = new BitmapFactory.Options();
+        o2.inSampleSize = sample;
+        return BitmapFactory.decodeFile(path, o2);
+    }
+
+    // ------------------------------------------------------------ bubbles
     private void addBubble(String text, boolean ai) {
+        addBubbleView(text, ai);
+    }
+
+    private TextView addBubbleView(String text, boolean ai) {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(ai ? Gravity.START : Gravity.END);
@@ -184,14 +499,14 @@ public class AiActivity extends BaseActivity {
         tv.setLineSpacing(0, 1.3f);
         int pad = dp(12);
         tv.setPadding(pad, dp(9), pad, dp(9));
-        tv.setMaxWidth((int) (getResources().getDisplayMetrics().widthPixels * 0.84f));
+        tv.setMaxWidth((int) (getResources().getDisplayMetrics().widthPixels * 0.86f));
         if (ai) {
             tv.setText(Md.render(text));
             tv.setTextColor(colorAttr(R.attr.textMain));
             tv.setBackgroundResource(R.drawable.bg_bubble_ai);
             tv.setTextIsSelectable(true);
             tv.setOnLongClickListener(v -> {
-                copyText(text);
+                copyText(tv.getText().toString());
                 return true;
             });
         } else {
@@ -206,6 +521,7 @@ public class AiActivity extends BaseActivity {
         row.animate().alpha(1f).translationY(0f).setDuration(200)
                 .setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
         scrollBottom();
+        return tv;
     }
 
     private void showError(String msg) {
@@ -220,11 +536,13 @@ public class AiActivity extends BaseActivity {
         tv.setBackgroundResource(R.drawable.bg_bubble_ai);
         int pad = dp(12);
         tv.setPadding(pad, dp(9), pad, dp(9));
-        tv.setMaxWidth((int) (getResources().getDisplayMetrics().widthPixels * 0.84f));
+        tv.setMaxWidth((int) (getResources().getDisplayMetrics().widthPixels * 0.86f));
         tv.setOnClickListener(v -> {
             if (errorRow != null && errorRow.getParent() != null) chat.removeView(errorRow);
             errorRow = null;
-            request(lastText, lastMode);
+            if (streaming) return;
+            if (lastWasImage && lastImage != null && lastImage.exists()) requestImage(lastImage, lastImageText);
+            else request(lastText, lastMode);
         });
         row.addView(tv);
         errorRow = row;
@@ -261,7 +579,7 @@ public class AiActivity extends BaseActivity {
                 int dots = seconds % 3 + 1;
                 StringBuilder sb = new StringBuilder("AI 正在想 ");
                 for (int i = 0; i < dots; i++) sb.append('·');
-                if (seconds >= 10) sb.append("\n网络较慢，可先返回查词，结果会保留在本页。");
+                if (seconds >= 10) sb.append("\n网络较慢，可点「停止」稍后再试。");
                 if (thinkingTv != null) thinkingTv.setText(sb.toString());
                 timer.postDelayed(this, 600);
             }
@@ -278,12 +596,13 @@ public class AiActivity extends BaseActivity {
     }
 
     private void resetConversation() {
+        cancelCurrent();
         stopThinking();
         history.clear();
         chat.removeAllViews();
         chat.addView(tvEmpty);
         tvEmpty.setVisibility(View.VISIBLE);
-        btnAsk.setEnabled(true);
+        btnAsk.setText("发送");
         refreshEmpty();
         tvElapsed.setText("");
     }
@@ -307,6 +626,9 @@ public class AiActivity extends BaseActivity {
 
     @Override
     protected void onDestroy() {
+        streaming = false;
+        if (stream != null) stream.cancel();
+        uiHandler.removeCallbacksAndMessages(null);
         stopThinking();
         super.onDestroy();
     }
