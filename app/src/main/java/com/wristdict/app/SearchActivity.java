@@ -6,7 +6,6 @@ import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
-import android.media.MediaRecorder;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -31,7 +30,7 @@ public class SearchActivity extends BaseActivity {
     private EditText et;
     private ListView list;
     private ArrayAdapter<String> adapter;
-    private MediaRecorder recorder;
+    private WavRecorder recorder;
     private File voiceFile;
     private Db db;
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -129,7 +128,6 @@ public class SearchActivity extends BaseActivity {
             open(et.getText().toString());
             return true;
         });
-        et.requestFocus();
     }
 
     private void open(String w) {
@@ -149,16 +147,10 @@ public class SearchActivity extends BaseActivity {
         }
         if (!ensureLogin()) return;
         try {
-            voiceFile = new File(getCacheDir(), "voice.m4a");
-            recorder = new MediaRecorder();
-            recorder.setAudioSource(MediaRecorder.AudioSource.MIC);
-            recorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);
-            recorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC);
-            recorder.setAudioSamplingRate(44100);
-            recorder.setAudioEncodingBitRate(64000);
-            recorder.setOutputFile(voiceFile.getAbsolutePath());
-            recorder.prepare();
-            recorder.start();
+            voiceFile = new File(getCacheDir(), "voice.wav");
+            if (voiceFile.exists()) voiceFile.delete();
+            recorder = new WavRecorder();
+            recorder.start(voiceFile);
             recording = true;
             toast("正在听…");
         } catch (Exception e) {
@@ -174,10 +166,9 @@ public class SearchActivity extends BaseActivity {
             recorder.stop();
         } catch (Exception ignored) {
         }
-        recorder.release();
         recorder = null;
-        if (voiceFile == null || voiceFile.length() < 2000) {
-            toast("太短了，再说一次");
+        if (voiceFile == null || voiceFile.length() < 10000) {
+            toast("太短了，按住说 1 秒以上");
             return;
         }
         toast("识别中…");
@@ -212,7 +203,7 @@ public class SearchActivity extends BaseActivity {
     protected void onDestroy() {
         if (recording && recorder != null) {
             try {
-                recorder.release();
+                recorder.stop();
             } catch (Exception ignored) {
             }
         }

@@ -52,6 +52,12 @@ public class ResultActivity extends BaseActivity {
 
         tvWord.setText(word);
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
+        android.view.View rootView = ((android.view.ViewGroup) findViewById(android.R.id.content)).getChildAt(0);
+        if (rootView != null) {
+            rootView.setAlpha(0f);
+            rootView.animate().alpha(1f).setDuration(220)
+                    .setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
+        }
         btnStar.setOnClickListener(v -> toggleStar());
         btnSpeak.setOnClickListener(v -> Tts.speak(this, word));
         btnExamples.setOnClickListener(v -> {

@@ -14,6 +14,8 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 public class Api {
 
@@ -88,9 +90,20 @@ public class Api {
                 "{\"text\":\"" + esc(text) + "\",\"target\":\"" + target + "\"}");
     }
 
+    public static String ai(Context c, String mode, String text, String target, JSONArray history) throws IOException {
+        JSONObject body = new JSONObject();
+        try {
+            body.put("mode", mode);
+            body.put("text", text);
+            body.put("target", target);
+            body.put("history", history == null ? new JSONArray() : history);
+        } catch (Exception ignored) {
+        }
+        return post(c, "/api/v1/ai", body.toString());
+    }
+
     public static String ai(Context c, String mode, String text, String target) throws IOException {
-        return post(c, "/api/v1/ai", "{\"mode\":\"" + esc(mode) + "\",\"text\":\""
-                + esc(text) + "\",\"target\":\"" + esc(target) + "\"}");
+        return ai(c, mode, text, target, null);
     }
 
     public static String health(Context c) throws IOException {
@@ -125,11 +138,12 @@ public class Api {
         String boundary = "----zidian" + System.currentTimeMillis();
         HttpURLConnection conn = open(c, "/api/v1/stt", "POST");
         conn.setDoOutput(true);
+        conn.setReadTimeout(90000);
         conn.setRequestProperty("Content-Type", "multipart/form-data; boundary=" + boundary);
         try (OutputStream out = conn.getOutputStream()) {
             out.write(("--" + boundary + "\r\n"
-                    + "Content-Disposition: form-data; name=\"audio\"; filename=\"voice.m4a\"\r\n"
-                    + "Content-Type: audio/mp4\r\n\r\n").getBytes(StandardCharsets.UTF_8));
+                    + "Content-Disposition: form-data; name=\"audio\"; filename=\"voice.wav\"\r\n"
+                    + "Content-Type: audio/wav\r\n\r\n").getBytes(StandardCharsets.UTF_8));
             try (InputStream in = new java.io.FileInputStream(audio)) {
                 byte[] buf = new byte[8192];
                 int n;

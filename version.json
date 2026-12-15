@@ -1,6 +1,6 @@
 {
-  "versionCode": 4,
-  "versionName": "1.3.0",
-  "url": "https://github.com/ikun5200/wristdict/releases/download/v1.3.0/wristdict-1.3.0.apk",
-  "notes": "首页首屏重排、设置折叠与字号状态、复习队列收口。"
+  "versionCode": 5,
+  "versionName": "1.4.0",
+  "url": "https://github.com/ikun5200/wristdict/releases/download/v1.4.0/wristdict-1.4.0.apk",
+  "notes": "输入页不自动弹键盘、AI 多轮对话 + Markdown 渲染、WAV 语音识别修复、转场与按压动效、首页时间。"
 }

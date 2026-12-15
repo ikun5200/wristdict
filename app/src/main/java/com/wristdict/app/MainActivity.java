@@ -15,6 +15,7 @@ public class MainActivity extends BaseActivity {
     private TextView tvStatus, tvWbCount, tvDueCount, tvDailyWord, tvDailyPhon, tvDailyTrans,
             tvFooter, tvRecentEmpty;
     private LinearLayout recent;
+    private TextView tvClock;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -28,6 +29,7 @@ public class MainActivity extends BaseActivity {
         tvDailyPhon = findViewById(R.id.tvDailyPhon);
         tvDailyTrans = findViewById(R.id.tvDailyTrans);
         tvFooter = findViewById(R.id.tvFooter);
+        tvClock = findViewById(R.id.tvClock);
         tvRecentEmpty = findViewById(R.id.tvRecentEmpty);
         recent = findViewById(R.id.recent);
 
@@ -63,6 +65,19 @@ public class MainActivity extends BaseActivity {
         } else {
             tvDailyWord.setText("—");
         }
+        stagger();
+    }
+
+    private void stagger() {
+        android.view.ViewGroup box = (android.view.ViewGroup) findViewById(R.id.searchBar).getParent();
+        if (box == null) return;
+        for (int i = 0; i < box.getChildCount(); i++) {
+            android.view.View v = box.getChildAt(i);
+            v.setAlpha(0f);
+            v.setTranslationY(dp(10));
+            v.animate().alpha(1f).translationY(0f).setStartDelay(i * 32L).setDuration(220)
+                    .setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
+        }
     }
 
     private void open(String word) {
@@ -80,6 +95,8 @@ public class MainActivity extends BaseActivity {
         String user = App.get(this).user();
         tvStatus.setText(map + " · " + (user.isEmpty() ? "未登录" : user));
         tvFooter.setText("v" + BuildConfig.VERSION_NAME);
+        tvClock.setText(new java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault())
+                .format(new java.util.Date()));
         renderRecent();
         run(() -> {
             final int c = db.count();

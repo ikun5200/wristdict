@@ -1,6 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
+    <style name="Anim.WristDict" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/act_in</item>
+        <item name="android:activityOpenExitAnimation">@anim/act_hold</item>
+        <item name="android:activityCloseEnterAnimation">@anim/act_hold</item>
+        <item name="android:activityCloseExitAnimation">@anim/act_out</item>
+    </style>
+
     <style name="Theme.WristDict" parent="@android:style/Theme.Material.NoActionBar">
         <item name="pageColor">@color/bg_dark</item>
         <item name="cardColor">@color/card_dark</item>
@@ -13,6 +20,7 @@
         <item name="android:statusBarColor">@color/bg_dark</item>
         <item name="android:navigationBarColor">@color/bg_dark</item>
         <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowAnimationStyle">@style/Anim.WristDict</item>
     </style>
 
     <style name="Theme.WristDict.Light" parent="@android:style/Theme.Material.Light.NoActionBar">
@@ -27,6 +35,7 @@
         <item name="android:statusBarColor">@color/bg_light</item>
         <item name="android:navigationBarColor">@color/bg_light</item>
         <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowAnimationStyle">@style/Anim.WristDict</item>
     </style>
 
     <style name="BtnPrimary">
@@ -41,7 +50,7 @@
         <item name="android:paddingStart">12dp</item>
         <item name="android:paddingEnd">12dp</item>
         <item name="android:elevation">0dp</item>
-        <item name="android:stateListAnimator">@null</item>
+        <item name="android:stateListAnimator">@animator/press_scale</item>
     </style>
 
     <style name="BtnSecondary">
@@ -55,7 +64,7 @@
         <item name="android:paddingStart">12dp</item>
         <item name="android:paddingEnd">12dp</item>
         <item name="android:elevation">0dp</item>
-        <item name="android:stateListAnimator">@null</item>
+        <item name="android:stateListAnimator">@animator/press_scale</item>
     </style>
 
     <style name="BtnDanger">
@@ -67,7 +76,7 @@
         <item name="android:textAllCaps">false</item>
         <item name="android:gravity">center</item>
         <item name="android:elevation">0dp</item>
-        <item name="android:stateListAnimator">@null</item>
+        <item name="android:stateListAnimator">@animator/press_scale</item>
     </style>
 
     <style name="Input">
@@ -147,6 +156,6 @@
         <item name="android:gravity">center</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:elevation">0dp</item>
-        <item name="android:stateListAnimator">@null</item>
+        <item name="android:stateListAnimator">@animator/press_scale</item>
     </style>
 </resources>
