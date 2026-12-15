@@ -182,6 +182,7 @@ public class Api {
     }
 
     public interface StreamCb {
+        void onReasoning(String reasoning);
         void onDelta(String delta);
         void onDone(String error);
     }
@@ -253,6 +254,8 @@ public class Api {
                                 if (!handle.isCancelled()) cb.onDone(o.optString("error"));
                                 return;
                             }
+                            String reasoning = o.optString("reasoning", "");
+                            if (!reasoning.isEmpty()) cb.onReasoning(reasoning);
                             String delta = o.optString("delta", "");
                             if (!delta.isEmpty()) cb.onDelta(delta);
                         } catch (Exception ignored) {

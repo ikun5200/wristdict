@@ -267,6 +267,6 @@
             android:layout_marginTop="@dimen/gap_lg"
             android:gravity="center"
             android:textSize="11sp"
-            android:text="v1.5.0" />
+            android:text="v1.6.0" />
     </LinearLayout>
 </ScrollView>

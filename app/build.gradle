@@ -16,8 +16,8 @@ android {
         applicationId "com.wristdict.app"
         minSdk 27
         targetSdk 28
-        versionCode 6
-        versionName "1.5.0"
+        versionCode 7
+        versionName "1.6.0"
         resConfigs "zh"
     }
 

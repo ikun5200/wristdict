@@ -1,6 +1,6 @@
 {
-  "versionCode": 6,
-  "versionName": "1.5.0",
-  "url": "https://github.com/ikun5200/wristdict/releases/download/v1.5.0/wristdict-1.5.0.apk",
-  "notes": "AI 页内容优先重排、流式输出 + 实时 Markdown、拍照/相册识图、模式改为纵向单选列表。"
+  "versionCode": 7,
+  "versionName": "1.6.0",
+  "url": "https://github.com/ikun5200/wristdict/releases/download/v1.6.0/wristdict-1.6.0.apk",
+  "notes": "底部 iOS 相机式横向胶囊条（拍照/相册/六模式）、选图先预览可补字或直发、AI 思考链折叠显示耗时。"
 }
